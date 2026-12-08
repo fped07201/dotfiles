@@ -1,44 +1,76 @@
 return {
     {
         "nvim-treesitter/nvim-treesitter",
+        lazy = false,
         build = ":TSUpdate",
+        dependencies = {
+            "neovim-treesitter/treesitter-parser-registry",
+        },
         config = function()
-            local configs = require("nvim-treesitter.configs")
-
             vim.filetype.add({
                 filename = {
-                    ["wscript"] = "python", -- Treat wscript files as Python
+                    ["wscript"] = "python",
                 },
                 pattern = {
                     ["%.gitlab%-ci%.ya?ml"] = "yaml.gitlab",
                 },
                 extension = {
-                    dld = "ld"
-                }
+                    dld = "ld",
+                },
             })
 
-            configs.setup({
-                ensure_installed = { "cpp", "lua", "html", "python", "yaml", "json", "csv", "bash", "t32", "markdown", "javascript", "vue", "cmake", "rst" },
-                sync_install = false,
-                highlight = { enable = true },
-                indent = { enable = true },
+            vim.treesitter.language.register("yaml", {
+                "yaml.gitlab",
             })
-            -- Enable folding with Tree-sitter
-            vim.o.foldmethod = "expr"
-            vim.o.foldexpr = "nvim_treesitter#foldexpr()"
-            vim.o.foldlevel = 99 -- Keeps folds open by default
-            vim.o.foldenable = true
-        end
+
+            local languages = {
+                "cpp",
+                "lua",
+                "html",
+                "python",
+                "yaml",
+                "json",
+                "csv",
+                "bash",
+                "markdown",
+                "javascript",
+                "vue",
+                "cmake",
+                "rst",
+            }
+
+            require("nvim-treesitter").install(languages)
+
+            vim.api.nvim_create_autocmd("FileType", {
+                pattern = "*",
+                callback = function(args)
+                    local lang = vim.treesitter.language.get_lang(args.match)
+
+                    if lang and pcall(vim.treesitter.start, args.buf, lang) then
+                        vim.bo[args.buf].indentexpr =
+                        "v:lua.require'nvim-treesitter'.indentexpr()"
+
+                        vim.wo.foldmethod = "expr"
+                        vim.wo.foldexpr =
+                        "v:lua.vim.treesitter.foldexpr()"
+                    end
+                end,
+            })
+
+            vim.o.foldlevel = 99
+            vim.o.foldenable = false
+        end,
     },
+
     {
         "nvim-treesitter/nvim-treesitter-context",
         event = "VeryLazy",
         opts = {
             enable = true,
-            max_lines = 3, -- how many lines of context to show
-            trim_scope = "outer", -- hide outer context if too long
-            mode = "cursor", -- 'cursor' or 'topline'
-            separator = nil, -- you can set e.g. '─' for a visible separator
+            max_lines = 3,
+            trim_scope = "outer",
+            mode = "cursor",
+            separator = nil,
         },
-    }
+    },
 }
