@@ -171,5 +171,6 @@ assign [class="teams-for-linux"] 1
 assign [class="firefox_firefox"] 2
 assign [class="Spotify"] 9
 assign [class="Google-chrome"] 3
+assign [class="t32marm"] 8
 for_window [class="gnome-calculator"] floating enable
 for_window [class="Pavucontrol"] floating enable
