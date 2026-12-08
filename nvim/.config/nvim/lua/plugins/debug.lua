@@ -186,12 +186,6 @@ return {
             },
         }
 
-        -- Load VSCode launch.json
-        require("dap.ext.vscode").load_launchjs(nil, {
-            gdb = { "c", "cpp" },
-            python = { "python" },
-        })
-
         -- Path to local config
         local local_config_path = vim.fn.getcwd() .. "/.nvim/dap_config.lua"
         -- Check if the file exists before attempting to load
